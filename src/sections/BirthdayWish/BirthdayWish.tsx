@@ -9,6 +9,7 @@ import { PhotoItem } from "../../utils/photoHelpers";
 
 interface BirthdayWishProps {
   portraitPhoto: PhotoItem | null;
+  portraitPhotos?: PhotoItem[];
   onPlaySfx: (name: SfxName) => void;
   onDarkenSky: () => void;
   onWarmGlowToLetter: () => void;
@@ -26,12 +27,20 @@ type WishSequencePhase =
 
 export function BirthdayWish({
   portraitPhoto,
+  portraitPhotos,
   onPlaySfx,
   onDarkenSky,
   onWarmGlowToLetter,
   onComplete,
 }: BirthdayWishProps) {
-  const [phase, setPhase] = useState<WishSequencePhase>(portraitPhoto ? "portrait" : "cakeReveal");
+  const portraits =
+    portraitPhotos && portraitPhotos.length > 0
+      ? portraitPhotos
+      : portraitPhoto
+        ? [portraitPhoto]
+        : [];
+  const [phase, setPhase] = useState<WishSequencePhase>(portraits.length > 0 ? "portrait" : "cakeReveal");
+  const [portraitIndex, setPortraitIndex] = useState(0);
   const [cakeStage, setCakeStage] = useState<CakeVisualStage>("dark");
   const [promptStep, setPromptStep] = useState(0);
   const [celebrationStep, setCelebrationStep] = useState(0);
@@ -63,13 +72,23 @@ export function BirthdayWish({
     };
   }, []);
 
-  // Photo E: Brief editorial portrait -> darkness -> candlelight
+  // Photo E: Brief sequential editorial portraits -> darkness -> candlelight
   useEffect(() => {
     if (phase !== "portrait") return;
     callbacksRef.current.onDarkenSky();
-    const t = window.setTimeout(() => setPhase("cakeReveal"), 3200);
+    if (portraits.length === 0) {
+      setPhase("cakeReveal");
+      return;
+    }
+    const t = window.setTimeout(() => {
+      if (portraitIndex + 1 < portraits.length) {
+        setPortraitIndex((i) => i + 1);
+      } else {
+        setPhase("cakeReveal");
+      }
+    }, 3000);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [phase, portraitIndex, portraits.length]);
 
   // Cake reveal sequence: darkness -> glow -> flames -> silhouette -> full cake -> prompt
   useEffect(() => {
@@ -203,10 +222,10 @@ export function BirthdayWish({
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-6 py-10"
     >
       <AnimatePresence mode="wait">
-        {/* Photo E: Brief Editorial Portrait before Candlelight */}
-        {phase === "portrait" && portraitPhoto && (
+        {/* Photo E: Brief Sequential Editorial Portraits before Candlelight */}
+        {phase === "portrait" && portraits[portraitIndex] && (
           <motion.div
-            key="cake-portrait"
+            key={`cake-portrait-${portraits[portraitIndex].id || portraitIndex}`}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
@@ -215,14 +234,18 @@ export function BirthdayWish({
           >
             <div className="h-56 w-56 overflow-hidden rounded-full shadow-[0_0_80px_rgba(200,182,255,0.12)] sm:h-64 sm:w-64">
               <FilmPhoto
-                src={portraitPhoto.src}
+                src={portraits[portraitIndex].src}
                 alt={birthdayConfig.name}
-                objectPosition={portraitPhoto.objectPosition}
-                tone={portraitPhoto.tone}
+                objectPosition={portraits[portraitIndex].objectPosition}
+                tone={portraits[portraitIndex].tone}
                 eager
                 grain={false}
                 className="h-full w-full"
-                imgClassName="scale-[1.08] origin-[58%_24%]"
+                imgClassName={
+                  portraits[portraitIndex].src.includes("WA0013")
+                    ? "scale-[1.08] origin-[58%_24%]"
+                    : ""
+                }
               />
             </div>
           </motion.div>

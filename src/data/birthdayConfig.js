@@ -218,9 +218,20 @@ export const birthdayConfig = {
       objectPosition: "50% 40%",
       tone: "cool",
     },
-    // Cake Portrait (Photo E — brief editorial portrait before candlelight)
+    // Cake Portraits (Photo E — brief sequential editorial portraits before candlelight)
     {
       id: "cake-portrait-01",
+      slot: "portrait",
+      src: "/assets/aistudio/IMG-20261211-WA0011_8d7e5d32.jpg",
+      caption: "",
+      date: "",
+      location: "",
+      privateNote: "",
+      objectPosition: "50% 42%",
+      tone: "warm",
+    },
+    {
+      id: "cake-portrait-02",
       slot: "portrait",
       src: "/assets/aistudio/IMG-20261212-WA0013_5790f383.jpg",
       caption: "",

@@ -20,10 +20,12 @@ export function Opening({ openingPhoto, onStarTransform, onComplete }: OpeningPr
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  const teaserPhoto =
+  const heroPhoto =
     birthdayConfig.photos.find((p) => p.slot === "teaser") ||
+    openingPhoto;
+  const childhoodPolaroid =
     birthdayConfig.photos.find((p) => p.id === "drift-02") ||
-    birthdayConfig.photos[1] ||
+    birthdayConfig.photos.find((p) => p.slot === "drift") ||
     openingPhoto;
 
   // Sequential reveal in Scene One darkness
@@ -163,38 +165,61 @@ export function Opening({ openingPhoto, onStarTransform, onComplete }: OpeningPr
               )}
             </div>
 
-            {/* Personal Childhood Polaroid Teaser with Subtle Golden Spotlight */}
-            <div className="relative mt-5 flex min-h-[126px] items-center justify-center sm:mt-6 sm:min-h-[144px]">
-              {introStep >= 6 && teaserPhoto && (
+            {/* Large Opening Hero Portrait + Small Tucked Childhood Polaroid */}
+            <div className="relative mt-5 flex min-h-[260px] w-full items-center justify-center sm:mt-6 sm:min-h-[320px]">
+              {introStep >= 6 && heroPhoto && (
                 <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.94, rotate: -6 }}
-                  animate={{ opacity: 1, y: 0, scale: 1, rotate: -3 }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative"
+                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-[86vw] max-w-[360px] sm:max-w-[420px]"
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,209,102,0.22)_0%,rgba(200,182,255,0.08)_48%,transparent_72%)] blur-xl"
+                    className="pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(255,209,102,0.22)_0%,rgba(200,182,255,0.09)_48%,transparent_74%)] blur-2xl"
                   />
-                  <div className="relative w-24 rounded-[3px] border border-white/15 bg-[#F6F1E7] p-1.5 pb-4 shadow-[0_20px_48px_rgba(0,0,0,0.82)] sm:w-28">
-                    <div className="aspect-[4/5] w-full overflow-hidden rounded-[1px] bg-[#0B1020]">
+
+                  {/* Big Hero Portrait Frame */}
+                  <div className="relative overflow-hidden rounded-xl border border-[#FFD166]/25 bg-[#050816] p-1.5 shadow-[0_28px_80px_rgba(0,0,0,0.88)]">
+                    <div className="aspect-[4/4.2] w-full overflow-hidden rounded-lg bg-[#0B1020]">
                       <FilmPhoto
-                        src={teaserPhoto.src}
-                        alt={teaserPhoto.caption || "Opening memory"}
-                        objectPosition={teaserPhoto.objectPosition || "60% 24%"}
-                        tone={teaserPhoto.tone || "warm"}
+                        src={heroPhoto.src}
+                        alt={heroPhoto.caption || "Opening memory"}
+                        objectPosition={heroPhoto.objectPosition || "55% 22%"}
+                        tone={heroPhoto.tone || "warm"}
                         eager
                         className="h-full w-full"
-                        imgClassName="scale-[1.15] origin-[60%_24%]"
+                        imgClassName="scale-[1.10] origin-[56%_22%]"
                       />
                     </div>
                   </div>
+
+                  {/* Small Childhood Polaroid inside classic frame */}
+                  {childhoodPolaroid && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 12, scale: 0.9, rotate: 9 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, rotate: 5 }}
+                      transition={{ delay: 0.28, duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute -right-2 -bottom-4 z-10 w-24 rounded-[3px] border border-white/20 bg-[#F6F1E7] p-1.5 pb-4 shadow-[0_20px_48px_rgba(0,0,0,0.88)] sm:-right-6 sm:-bottom-5 sm:w-28"
+                    >
+                      <div className="aspect-[4/5] w-full overflow-hidden rounded-[1px] bg-[#0B1020]">
+                        <FilmPhoto
+                          src={childhoodPolaroid.src}
+                          alt={childhoodPolaroid.caption || "Childhood memory"}
+                          objectPosition={childhoodPolaroid.objectPosition || "55% 22%"}
+                          tone={childhoodPolaroid.tone || "amber"}
+                          eager
+                          className="h-full w-full"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
                 </motion.div>
               )}
             </div>
 
             {/* Polished Surprise CTA Button + Handwritten Signature */}
-            <div className="mt-6 flex min-h-[108px] flex-col items-center sm:mt-7">
+            <div className="mt-8 flex min-h-[108px] flex-col items-center sm:mt-9">
               {introStep >= 7 && (
                 <>
                   <motion.button

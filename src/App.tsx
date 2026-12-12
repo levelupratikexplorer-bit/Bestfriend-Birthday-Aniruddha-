@@ -131,6 +131,7 @@ export default function App() {
             >
               <BirthdayWish
                 portraitPhoto={photos.portrait}
+                portraitPhotos={photos.portraits}
                 onPlaySfx={sound.playSfx}
                 onDarkenSky={handleDarkenSky}
                 onWarmGlowToLetter={handleWarmGlowToLetter}

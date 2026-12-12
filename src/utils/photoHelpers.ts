@@ -42,7 +42,9 @@ export function getStoryPhotos() {
       drift: [] as PhotoItem[],
       deck: [] as PhotoItem[],
       interlude: null,
+      interludes: [] as PhotoItem[],
       portrait: null,
+      portraits: [] as PhotoItem[],
       letter: [] as PhotoItem[],
       montage: [] as PhotoItem[],
     };
@@ -60,7 +62,9 @@ export function getStoryPhotos() {
   const interludeList = bySlot("interlude");
   const interlude = interludeList[0] || all[Math.min(4, all.length - 1)];
   const interludes = interludeList.length > 0 ? interludeList : interlude ? [interlude] : [];
-  const portrait = bySlot("portrait")[0] || all[Math.min(5, all.length - 1)];
+  const portraitList = bySlot("portrait");
+  const portrait = portraitList[0] || all[Math.min(5, all.length - 1)];
+  const portraits = portraitList.length > 0 ? portraitList : portrait ? [portrait] : [];
   const letter = bySlot("letter").length > 0 ? bySlot("letter").slice(0, 3) : all.slice(0, 2);
 
   // Build closing montage of 5–7 distinct frames ending on portrait/opening
@@ -76,7 +80,7 @@ export function getStoryPhotos() {
   drift.forEach(addUnique);
   deck.slice(0, 3).forEach(addUnique);
   addUnique(interlude);
-  addUnique(portrait);
+  portraits.forEach(addUnique);
   addUnique(opening);
 
   const montage = montagePool.slice(0, 7);
@@ -88,6 +92,7 @@ export function getStoryPhotos() {
     interlude,
     interludes,
     portrait,
+    portraits,
     letter,
     montage,
   };
