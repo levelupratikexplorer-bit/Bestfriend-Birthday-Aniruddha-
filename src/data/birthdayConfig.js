@@ -13,6 +13,19 @@ export const birthdayConfig = {
   // All photographs used throughout the chapters (supports 12–18+ frames).
   // Sections read from this list dynamically or fall back gracefully if fewer photos are supplied.
   photos: [
+    // First-Page Polaroid Teaser
+    {
+      id: "opening-teaser",
+      slot: "teaser",
+      src: "/assets/aistudio/IMG-20261212-WA0013_5790f383.jpg",
+      caption: "Always us.",
+      date: "",
+      location: "",
+      privateNote: "",
+      objectPosition: "60% 24%",
+      tone: "warm",
+    },
+
     // Opening Memory (Photo A)
     {
       id: "opening-01",
@@ -209,12 +222,12 @@ export const birthdayConfig = {
     {
       id: "cake-portrait-01",
       slot: "portrait",
-      src: "/assets/aistudio/IMG-20261211-WA0011_8d7e5d32.jpg",
+      src: "/assets/aistudio/IMG-20261212-WA0013_5790f383.jpg",
       caption: "",
       date: "",
       location: "",
       privateNote: "",
-      objectPosition: "50% 42%",
+      objectPosition: "55% 22%",
       tone: "warm",
     },
 

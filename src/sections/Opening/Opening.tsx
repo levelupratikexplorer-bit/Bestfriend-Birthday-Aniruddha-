@@ -21,7 +21,10 @@ export function Opening({ openingPhoto, onStarTransform, onComplete }: OpeningPr
   onCompleteRef.current = onComplete;
 
   const teaserPhoto =
-    birthdayConfig.photos.find((p) => p.id === "drift-02") || birthdayConfig.photos[1] || openingPhoto;
+    birthdayConfig.photos.find((p) => p.slot === "teaser") ||
+    birthdayConfig.photos.find((p) => p.id === "drift-02") ||
+    birthdayConfig.photos[1] ||
+    openingPhoto;
 
   // Sequential reveal in Scene One darkness
   useEffect(() => {
@@ -177,11 +180,12 @@ export function Opening({ openingPhoto, onStarTransform, onComplete }: OpeningPr
                     <div className="aspect-[4/5] w-full overflow-hidden rounded-[1px] bg-[#0B1020]">
                       <FilmPhoto
                         src={teaserPhoto.src}
-                        alt={teaserPhoto.caption || "Childhood memory"}
-                        objectPosition={teaserPhoto.objectPosition || "55% 22%"}
-                        tone={teaserPhoto.tone || "amber"}
+                        alt={teaserPhoto.caption || "Opening memory"}
+                        objectPosition={teaserPhoto.objectPosition || "60% 24%"}
+                        tone={teaserPhoto.tone || "warm"}
                         eager
                         className="h-full w-full"
+                        imgClassName="scale-[1.15] origin-[60%_24%]"
                       />
                     </div>
                   </div>

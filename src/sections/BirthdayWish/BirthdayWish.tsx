@@ -222,6 +222,7 @@ export function BirthdayWish({
                 eager
                 grain={false}
                 className="h-full w-full"
+                imgClassName="scale-[1.08] origin-[58%_24%]"
               />
             </div>
           </motion.div>
