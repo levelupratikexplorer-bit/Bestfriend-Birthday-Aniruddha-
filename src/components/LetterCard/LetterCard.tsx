@@ -23,12 +23,12 @@ export function LetterCard({
 
   useEffect(() => {
     if (visibleCount >= paragraphs.length) {
-      const doneTimer = window.setTimeout(() => onRevealCompleteRef.current(), 900);
+      const doneTimer = window.setTimeout(() => onRevealCompleteRef.current(), 750);
       return () => clearTimeout(doneTimer);
     }
     const nextTimer = window.setTimeout(() => {
       setVisibleCount((c) => Math.min(paragraphs.length, c + 1));
-    }, 1500);
+    }, 460);
     return () => clearTimeout(nextTimer);
   }, [visibleCount, paragraphs.length]);
 
@@ -46,7 +46,12 @@ export function LetterCard({
 
   // Helper to gently highlight nickname moments if present in prose
   const renderProse = (text: string) => {
-    const tokens = [birthdayConfig.nickname, birthdayConfig.playfulNickname].filter(Boolean);
+    const tokens = [
+      birthdayConfig.nickname,
+      birthdayConfig.playfulNickname,
+      "অনিরুদ্ধ",
+      "ANIRUDDHA",
+    ].filter(Boolean);
     if (tokens.length === 0) return text;
     const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const regex = new RegExp(`(${escaped.join("|")})`, "g");
@@ -66,12 +71,16 @@ export function LetterCard({
           </span>
         );
       }
+      if (part === "অনিরুদ্ধ" || part === "ANIRUDDHA") {
+        return (
+          <span key={i} className="font-medium text-[#FFD166]/95">
+            {part}
+          </span>
+        );
+      }
       return <span key={i}>{part}</span>;
     });
   };
-
-  const photoAfterFirst = embeddedPhotos[0] || null;
-  const photoAfterSecond = embeddedPhotos[1] || null;
 
   return (
     <motion.article
@@ -93,46 +102,71 @@ export function LetterCard({
         </p>
       </header>
 
-      {/* Letter paragraphs with up to 2 tucked envelope photographs */}
+      {/* Letter paragraphs with up to 2 tucked envelope memories */}
       <div className="relative space-y-6 text-[15px] leading-[1.85] font-light text-white/88 sm:text-base">
         {paragraphs.slice(0, visibleCount).map((paragraph, idx) => {
-          const tuckedPhoto =
-            idx === 0 ? photoAfterFirst : idx === 1 ? photoAfterSecond : null;
+          const isPoem = paragraph.includes("\n");
+          const tuckedList = embeddedPhotos.filter((p, pIdx) => {
+            const targetIdx =
+              typeof p.afterParagraph === "number" && p.afterParagraph < paragraphs.length
+                ? p.afterParagraph
+                : Math.min(pIdx, Math.max(0, paragraphs.length - 1));
+            return targetIdx === idx;
+          });
 
           return (
             <motion.div
               key={idx}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-6"
             >
-              <p>{renderProse(paragraph)}</p>
-
-              {tuckedPhoto && (
-                <figure
-                  className={`mx-auto my-2 w-56 sm:w-64 ${
-                    idx % 2 === 0 ? "-rotate-2" : "rotate-2"
-                  }`}
-                >
-                  <div className="overflow-hidden rounded-sm border border-white/20 bg-[#050816] p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
-                    <div className="aspect-[4/3] w-full overflow-hidden">
-                      <FilmPhoto
-                        src={tuckedPhoto.src}
-                        alt={tuckedPhoto.caption || "Tucked memory"}
-                        objectPosition={tuckedPhoto.objectPosition}
-                        tone={tuckedPhoto.tone}
-                        className="h-full w-full"
-                      />
-                    </div>
-                    {tuckedPhoto.caption && (
-                      <figcaption className="font-handwritten pt-2 pb-0.5 text-center text-base text-white/75">
-                        {tuckedPhoto.caption}
-                      </figcaption>
-                    )}
-                  </div>
-                </figure>
+              {isPoem ? (
+                <p className="whitespace-pre-line border-y border-[#FFD166]/12 py-3.5 text-center text-[15px] leading-[1.95] italic text-[#FFD166]/90 sm:text-base">
+                  {renderProse(paragraph)}
+                </p>
+              ) : (
+                <p className="whitespace-pre-line">{renderProse(paragraph)}</p>
               )}
+
+              {tuckedList.map((tuckedPhoto, tIdx) => {
+                const isVideo =
+                  tuckedPhoto.mediaType === "video" ||
+                  /\.(mp4|webm|mov)$/i.test(tuckedPhoto.src);
+                const tiltClass = (idx + tIdx) % 2 === 0 ? "-rotate-2" : "rotate-2";
+
+                return (
+                  <figure
+                    key={tuckedPhoto.id || `${idx}-${tIdx}`}
+                    className={`mx-auto my-3 ${isVideo ? "w-64 sm:w-72" : "w-56 sm:w-64"} ${tiltClass}`}
+                  >
+                    <div className="overflow-hidden rounded-sm border border-white/20 bg-[#050816] p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+                      <div
+                        className={`${isVideo ? "aspect-video" : "aspect-square"} w-full overflow-hidden`}
+                      >
+                        <FilmPhoto
+                          src={tuckedPhoto.src}
+                          alt={tuckedPhoto.caption || "Tucked memory"}
+                          mediaType={tuckedPhoto.mediaType}
+                          mutedByDefault={tuckedPhoto.mutedByDefault ?? true}
+                          showSoundToggle={false}
+                          loop
+                          videoPaddingClass="p-0"
+                          objectPosition={tuckedPhoto.objectPosition}
+                          tone={tuckedPhoto.tone}
+                          className="h-full w-full"
+                        />
+                      </div>
+                      {tuckedPhoto.caption && (
+                        <figcaption className="font-handwritten pt-2 pb-0.5 text-center text-base text-white/75">
+                          {tuckedPhoto.caption}
+                        </figcaption>
+                      )}
+                    </div>
+                  </figure>
+                );
+              })}
             </motion.div>
           );
         })}

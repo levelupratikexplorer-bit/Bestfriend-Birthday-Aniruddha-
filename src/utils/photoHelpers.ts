@@ -7,6 +7,7 @@ export interface PhotoItem {
   mediaType?: string;
   mutedByDefault?: boolean;
   hasAudio?: boolean;
+  afterParagraph?: number;
   caption?: string;
   date?: string;
   location?: string;
